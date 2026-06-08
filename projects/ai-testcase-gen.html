@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 驱动测试用例生成 · 张椿柳</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0f172a; --bg-card: #1e293b; --border: #334155;
+            --text: #f1f5f9; --muted: #94a3b8; --accent: #818cf8;
+            --gradient: linear-gradient(135deg, #818cf8, #c084fc);
+            --shadow: 0 4px 24px rgba(0,0,0,0.2); --radius: 16px;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: "SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+        .wrap { max-width: 960px; margin: 0 auto; padding: 0 5%; }
+        nav { position: sticky; top: 0; z-index: 10; background: rgba(15,23,42,0.88); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(51,65,85,0.5); }
+        .nav-inner { max-width: 960px; margin: 0 auto; padding: .85rem 5%; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: .95rem; font-weight: 700; color: var(--accent); }
+        .back-btn { color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 500; padding: .45rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); transition: border-color .2s, color .2s; }
+        .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .hero { padding: 4rem 0 2.5rem; }
+        .hero-tag { display: inline-block; font-size: .72rem; font-weight: 600; padding: .25rem .7rem; border-radius: 6px; margin-bottom: 1rem; color: var(--accent); background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.2); }
+        .hero h1 { font-size: clamp(1.8rem,4vw,2.6rem); font-weight: 800; margin-bottom: .8rem; background: linear-gradient(135deg, #f1f5f9, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--muted); font-size: 1.05rem; max-width: 36em; line-height: 1.8; }
+        .stats { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.8rem; }
+        .stat { flex: 1; min-width: 130px; padding: 1rem 1.2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+        .stat b { display: block; font-size: 1.35rem; font-weight: 700; color: var(--accent); }
+        .stat span { font-size: .8rem; color: var(--muted); }
+
+        section { padding: 2.5rem 0; }
+        .sec-head h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: .3rem; }
+        .sec-head p { color: var(--muted); font-size: .9rem; }
+
+        .screenshot { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); margin-top: 1rem; }
+
+        /* Slideshow */
+        .slideshow { position: relative; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border); margin-top: 1rem; background: #0a1120; }
+        .slideshow-track { display: flex; transition: transform .6s cubic-bezier(.4,0,.2,1); }
+        .slideshow-track img { width: 100%; flex-shrink: 0; object-fit: contain; max-height: 480px; display: block; }
+        .slideshow-dots { display: flex; justify-content: center; gap: .5rem; padding: .75rem 0; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); cursor: pointer; transition: background .2s, transform .2s; border: none; }
+        .dot.active { background: var(--accent); transform: scale(1.3); }
+        .slideshow-arrows { position: absolute; top: 50%; transform: translateY(-50%); width: 100%; display: flex; justify-content: space-between; padding: 0 .75rem; pointer-events: none; }
+        .arrow-btn { pointer-events: all; width: 36px; height: 36px; border-radius: 50%; background: rgba(15,23,42,0.7); border: 1px solid var(--border); color: var(--text); font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s, border-color .2s; }
+        .arrow-btn:hover { background: rgba(129,140,248,0.2); border-color: var(--accent); }
+        .slide-counter { position: absolute; top: .6rem; right: .8rem; font-size: .75rem; color: var(--muted); background: rgba(15,23,42,0.7); padding: .2rem .6rem; border-radius: 6px; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.3rem; }
+        .card-tag { font-size: .72rem; font-weight: 600; color: var(--accent); margin-bottom: .5rem; }
+        .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .4rem; }
+        .card p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+
+        .pill-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+        .pill { font-size: .78rem; padding: .35rem .8rem; border-radius: 8px; background: rgba(129,140,248,0.08); border: 1px solid rgba(129,140,248,0.15); color: var(--muted); }
+
+        .flow-steps { display: flex; flex-direction: column; gap: .8rem; margin-top: 1rem; }
+        .flow-step { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 1.2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+        .flow-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .82rem; font-weight: 700; color: var(--bg); background: var(--gradient); flex-shrink: 0; }
+        .flow-text h4 { font-size: .92rem; font-weight: 600; margin-bottom: .2rem; }
+        .flow-text p { font-size: .84rem; color: var(--muted); }
+
+        .highlight-box { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 1.3rem 1.5rem; margin-top: 1rem; }
+        .highlight-box h4 { font-size: .92rem; font-weight: 600; margin-bottom: .5rem; color: var(--accent); }
+        .highlight-box p { color: var(--muted); font-size: .88rem; line-height: 1.7; }
+        .highlight-box .metric { display: inline-flex; align-items: baseline; gap: .3rem; margin-top: .5rem; }
+        .highlight-box .metric b { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+        .highlight-box .metric span { font-size: .88rem; color: var(--muted); }
+
+        .progress-bar { width: 100%; height: 8px; background: var(--border); border-radius: 4px; margin-top: .8rem; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 4px; background: var(--gradient); transition: width 1s ease; }
+
+        footer { padding: 2rem 5%; text-align: center; color: var(--muted); font-size: .82rem; border-top: 1px solid var(--border); margin-top: 1rem; }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 768px) { .stats { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav><div class="nav-inner">
+        <div class="logo">AI 驱动测试用例生成</div>
+        <a href="../index.html" class="back-btn">← 返回首页</a>
+    </div></nav>
+
+    <header class="hero"><div class="wrap">
+        <span class="hero-tag">AI + 测试</span>
+        <h1>AI 驱动<br>测试用例生成</h1>
+        <p>通过 Qoder 调优 Skills，实现需求文档智能识别与场景化描述，一键生成约 90% 测试用例，输出 XMind 格式。</p>
+        <div class="stats">
+            <div class="stat"><b>90%</b><span>用例自动生成率</span></div>
+            <div class="stat"><b>Qoder Skills</b><span>调优驱动</span></div>
+            <div class="stat"><b>XMind</b><span>结构化输出</span></div>
+        </div>
+    </div></header>
+
+    <section><div class="wrap">
+        <div class="slideshow" id="aiSlideshow">
+            <div class="slideshow-track" id="aiTrack">
+                <img src="../images/AI生成用例1.png" alt="AI 用例生成过程 - 步骤一">
+                <img src="../images/AI生成用例2.png" alt="AI 用例生成过程 - 步骤二">
+                <img src="../images/AI生成用例3.png" alt="AI 用例生成结果 - XMind 思维导图">
+            </div>
+            <div class="slideshow-arrows">
+                <button class="arrow-btn" id="prevBtn" onclick="changeSlide(-1)">&#8592;</button>
+                <button class="arrow-btn" id="nextBtn" onclick="changeSlide(1)">&#8594;</button>
+            </div>
+            <div class="slide-counter" id="slideCounter">1 / 3</div>
+        </div>
+        <div class="slideshow-dots" id="slideDots">
+            <button class="dot active" onclick="goToSlide(0)"></button>
+            <button class="dot" onclick="goToSlide(1)"></button>
+            <button class="dot" onclick="goToSlide(2)"></button>
+        </div>
+    </div></section>
+
+    <script>
+        var current = 0;
+        var total = 3;
+        var timer = null;
+
+        function updateSlide() {
+            document.getElementById('aiTrack').style.transform = 'translateX(-' + (current * 100) + '%)';
+            document.getElementById('slideCounter').textContent = (current + 1) + ' / ' + total;
+            var dots = document.querySelectorAll('.dot');
+            dots.forEach(function(d, i) { d.classList.toggle('active', i === current); });
+        }
+
+        function changeSlide(dir) {
+            current = (current + dir + total) % total;
+            updateSlide();
+            resetTimer();
+        }
+
+        function goToSlide(idx) {
+            current = idx;
+            updateSlide();
+            resetTimer();
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            timer = setInterval(function() { changeSlide(1); }, 2000);
+        }
+
+        resetTimer();
+    </script>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>功能模块</h2><p>核心功能组成</p></div>
+        <div class="grid-2">
+            <div class="card"><div class="card-tag">M1</div><h3>需求文档识别</h3><p>AI 识别需求文档内容，将无法识别的部分通过 Skills 调优实现正确解析。</p></div>
+            <div class="card"><div class="card-tag">M2</div><h3>场景化描述</h3><p>将识别的内容转化为简洁、具有场景化的测试描述，提升可读性。</p></div>
+            <div class="card"><div class="card-tag">M3</div><h3>一键生成用例</h3><p>点击即可生成约 90% 的测试用例，大幅减少手动编写工作量。</p></div>
+            <div class="card"><div class="card-tag">M4</div><h3>XMind 格式输出</h3><p>以 XMind 思维导图形式输出，层次清晰，便于评审和后续编辑。</p></div>
+            <div class="card"><div class="card-tag">M5</div><h3>分层路径拆解</h3><p>支持基础路径、高级路径、安全测试等多维度测试分层设计。</p></div>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>工作流程</h2><p>从需求到用例的 AI 链路</p></div>
+        <div class="flow-steps">
+            <div class="flow-step"><div class="flow-num">1</div><div class="flow-text"><h4>导入需求文档</h4><p>将业务需求文档提交给 AI，进行内容识别与解析。</p></div></div>
+            <div class="flow-step"><div class="flow-num">2</div><div class="flow-text"><h4>Skills 调优识别</h4><p>针对无法识别的内容，通过 Qoder 调优 Skills 参数，提升识别准确率。</p></div></div>
+            <div class="flow-step"><div class="flow-num">3</div><div class="flow-text"><h4>场景化生成</h4><p>AI 将识别内容转化为简洁、场景化的测试描述，自动组织用例结构。</p></div></div>
+            <div class="flow-step"><div class="flow-num">4</div><div class="flow-text"><h4>XMind 输出</h4><p>一键生成 XMind 格式测试用例，覆盖基础路径、高级路径、安全测试等维度。</p></div></div>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>核心成果</h2><p>AI 赋能测试的量化产出</p></div>
+        <div class="highlight-box">
+            <h4>用例自动生成率</h4>
+            <p>通过 Qoder Skills 调优，一键可生成约 90% 的测试用例，需求文档中原本无法识别的内容也能正确解析，描述简洁且具有场景化。</p>
+            <div class="metric">
+                <b>90%</b>
+                <span>测试用例自动生成率</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>测试用例结构示例</h2><p>以个税智能计算为例</p></div>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-tag">基础路径</div>
+                <h3>分层拆解</h3>
+                <p>按基础路径、高级路径进行测试场景分层，覆盖正常业务流程与边界条件。</p>
+            </div>
+            <div class="card">
+                <div class="card-tag">安全测试</div>
+                <h3>安全验证</h3>
+                <p>独立安全测试分支，覆盖权限控制、数据校验等安全相关场景。</p>
+            </div>
+            <div class="card">
+                <div class="card-tag">性能测试</div>
+                <h3>性能基线</h3>
+                <p>性能测试分支，定义关键接口的响应时间与并发基线。</p>
+            </div>
+            <div class="card">
+                <div class="card-tag">跨文件联调</div>
+                <h3>前后端协同</h3>
+                <p>标注跨文件前后端联调测试点，确保接口对接正确性。</p>
+            </div>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>技术栈</h2><p>项目使用的技术</p></div>
+        <div class="pill-row">
+            <span class="pill">Qoder</span><span class="pill">Skills 调优</span>
+            <span class="pill">LLM API</span><span class="pill">XMind</span>
+        </div>
+    </div></section>
+
+    <footer><a href="../index.html">返回首页</a> · 张椿柳 · 测试开发作品集</footer>
+</body>
+</html>

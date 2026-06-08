@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>张椿柳 · 测试开发作品集</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #263548;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent2: #818cf8;
+            --accent3: #34d399;
+            --accent4: #fbbf24;
+            --gradient-1: linear-gradient(135deg, #38bdf8, #818cf8);
+            --gradient-2: linear-gradient(135deg, #34d399, #38bdf8);
+            --gradient-3: linear-gradient(135deg, #818cf8, #c084fc);
+            --gradient-4: linear-gradient(135deg, #fbbf24, #f97316);
+            --shadow: 0 4px 24px rgba(0,0,0,0.2);
+            --shadow-hover: 0 12px 40px rgba(0,0,0,0.35);
+            --radius: 16px;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap { max-width: 1120px; margin: 0 auto; padding: 0 5%; }
+
+        /* Nav */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(15,23,42,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(51,65,85,0.5);
+        }
+        .nav-inner {
+            max-width: 1120px; margin: 0 auto; padding: 0.9rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { font-size: 1.05rem; font-weight: 700; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 500; transition: color .2s; }
+        .nav-links a:hover { color: var(--accent); }
+
+        /* Hero */
+        .hero {
+            padding: 8rem 0 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(56,189,248,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 90%, rgba(129,140,248,0.06) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-2%, 2%); }
+        }
+        .hero-content { position: relative; z-index: 1; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: .5rem;
+            font-size: .78rem; font-weight: 600;
+            letter-spacing: .08em; text-transform: uppercase;
+            color: var(--accent); background: rgba(56,189,248,0.1);
+            border: 1px solid rgba(56,189,248,0.2);
+            padding: .4rem 1rem; border-radius: 20px; margin-bottom: 1.5rem;
+        }
+        .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+        .hero h1 {
+            font-size: clamp(2.4rem, 5.5vw, 3.5rem); font-weight: 800;
+            line-height: 1.2; margin-bottom: 1rem;
+            background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero h1 span {
+            background: var(--gradient-1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-desc { color: var(--muted); font-size: 1.1rem; max-width: 38em; line-height: 1.8; }
+
+        /* Stats */
+        .stats {
+            display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem;
+        }
+        .stat {
+            flex: 1; min-width: 140px; padding: 1.2rem 1.4rem;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+        .stat b { display: block; font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-bottom: .15rem; }
+        .stat span { font-size: .82rem; color: var(--muted); }
+
+        /* Section */
+        section { padding: 4rem 0; }
+        .sec-head { margin-bottom: 2rem; }
+        .sec-head h2 {
+            font-size: 1.5rem; font-weight: 700; margin-bottom: .35rem;
+            color: var(--text);
+        }
+        .sec-head p { color: var(--muted); font-size: .95rem; }
+
+        /* Project Grid */
+        .project-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .project-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); overflow: hidden;
+            transition: transform .3s, box-shadow .3s, border-color .3s;
+            cursor: pointer; text-decoration: none; color: inherit; display: block;
+        }
+        .project-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--accent);
+        }
+        .project-thumb {
+            width: 100%; height: 200px; object-fit: cover;
+            border-bottom: 1px solid var(--border);
+            background: #1a2332;
+        }
+        .project-body { padding: 1.4rem 1.5rem; }
+        .project-tag {
+            display: inline-block; font-size: .72rem; font-weight: 600;
+            padding: .25rem .7rem; border-radius: 6px; margin-bottom: .75rem;
+            letter-spacing: .03em;
+        }
+        .tag-blue { color: var(--accent); background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.2); }
+        .tag-green { color: var(--accent3); background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2); }
+        .tag-purple { color: var(--accent2); background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.2); }
+        .tag-yellow { color: var(--accent4); background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.2); }
+        .project-body h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: .5rem; color: var(--text); }
+        .project-body p { color: var(--muted); font-size: .9rem; line-height: 1.65; margin-bottom: 1rem; }
+        .project-link {
+            font-size: .88rem; font-weight: 600; color: var(--accent);
+            text-decoration: none; display: inline-flex; align-items: center; gap: .3rem;
+            transition: gap .2s;
+        }
+        .project-link:hover { gap: .6rem; }
+
+        /* Skills */
+        .skill-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+        .skill-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.4rem;
+        }
+        .skill-card h4 { font-size: .95rem; font-weight: 600; margin-bottom: .75rem; color: var(--text); }
+        .pill-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .pill {
+            font-size: .78rem; padding: .35rem .8rem; border-radius: 8px;
+            background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.15); color: var(--muted);
+        }
+
+        /* About */
+        .about-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+            align-items: start;
+        }
+        .about-text { color: var(--muted); font-size: .95rem; line-height: 1.85; }
+        .about-text strong { color: var(--text); }
+        .about-highlight {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 1.8rem;
+        }
+        .about-highlight h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text); }
+        .highlight-list { list-style: none; }
+        .highlight-list li {
+            padding: .6rem 0; border-bottom: 1px solid var(--border);
+            font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: .6rem;
+        }
+        .highlight-list li:last-child { border-bottom: none; }
+        .highlight-list li::before {
+            content: ''; width: 8px; height: 8px; border-radius: 50%;
+            background: var(--gradient-1); flex-shrink: 0;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2.5rem 5%; text-align: center; color: var(--muted); font-size: .82rem;
+            border-top: 1px solid var(--border); margin-top: 2rem;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        /* Awards */
+        .award-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
+        .award-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); overflow: hidden;
+            transition: transform .3s, box-shadow .3s, border-color .3s;
+        }
+        .award-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--accent4); }
+        .award-card img { width: 100%; height: 200px; object-fit: cover; display: block; border-bottom: 1px solid var(--border); cursor: zoom-in; transition: opacity .2s; }
+        .award-card img:hover { opacity: .85; }
+
+        /* Lightbox */
+        .lightbox {
+            display: none; position: fixed; inset: 0; z-index: 999;
+            background: rgba(0,0,0,.88); backdrop-filter: blur(6px);
+            align-items: center; justify-content: center;
+            cursor: zoom-out;
+        }
+        .lightbox.open { display: flex; animation: lbIn .2s ease; }
+        @keyframes lbIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+        .lightbox img {
+            max-width: 90vw; max-height: 90vh;
+            border-radius: 12px; box-shadow: 0 24px 80px rgba(0,0,0,.6);
+            object-fit: contain; pointer-events: none;
+        }
+        .lightbox-close {
+            position: absolute; top: 1.2rem; right: 1.4rem;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+            color: #fff; font-size: 1.2rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background .2s;
+        }
+        .lightbox-close:hover { background: rgba(255,255,255,.22); }
+        .award-body { padding: 1rem 1.2rem; }
+        .award-year { font-size: .72rem; font-weight: 600; color: var(--accent4); margin-bottom: .3rem; }
+        .award-body h3 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: .25rem; }
+        .award-body p { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .stats { flex-direction: column; }
+            .about-grid { grid-template-columns: 1fr; }
+            .project-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav><div class="nav-inner">
+        <div class="logo">ZCL · Portfolio</div>
+        <ul class="nav-links">
+            <li><a href="#about">关于</a></li>
+            <li><a href="#awards">荣誉</a></li>
+            <li><a href="#projects">作品</a></li>
+            <li><a href="#skills">技能</a></li>
+        </ul>
+    </div></nav>
+
+    <header class="hero" id="about"><div class="wrap"><div class="hero-content">
+        <h1>张椿柳<br><span>AI + 测试工程实践者</span></h1>
+        <p class="hero-desc">
+            专注于测试开发与 AI 赋能测试领域，擅长利用 Cursor、Qoder 等 AI 工具提升测试效率。
+            深耕功能测试、性能测试、自动化测试，致力于用技术手段解决质量保障中的效率瓶颈。
+        </p>
+        <div class="stats">
+            <div class="stat"><b>4+</b><span>AI 工具项目</span></div>
+            <div class="stat"><b>90%</b><span>用例自动生成率</span></div>
+            <div class="stat"><b>功能+性能</b><span>双域覆盖</span></div>
+            <div class="stat"><b>AI 驱动</b><span>效率提升</span></div>
+        </div>
+    </div></div></header>
+
+    <section id="projects"><div class="wrap">
+        <div class="sec-head"><h2>作品展示</h2><p>AI 赋能测试的工程实践</p></div>
+        <div class="project-grid">
+            <a class="project-card" href="projects/id-card-generator.html">
+                <div class="project-body">
+                    <span class="project-tag tag-blue">数据造数工具</span>
+                    <h3>身份证号生成器</h3>
+                    <p>基于 GB11643-1999 标准，批量生成合规身份证测试数据，服务于智能个税业务测试场景。</p>
+                    <span class="project-link">查看详情 →</span>
+                </div>
+            </a>
+            <a class="project-card" href="projects/xmind-testcase.html">
+                <div class="project-body">
+                    <span class="project-tag tag-green">工具定制化</span>
+                    <h3>xmind2testcase 定制优化</h3>
+                    <p>通过 Qoder 优化开源工具包，实现自定义 XMind 用例模板到 Excel 格式的高效转换。</p>
+                    <span class="project-link">查看详情 →</span>
+                </div>
+            </a>
+            <a class="project-card" href="projects/ai-testcase-gen.html">
+                <div class="project-body">
+                    <span class="project-tag tag-purple">AI + 测试</span>
+                    <h3>AI 驱动测试用例生成</h3>
+                    <p>通过 Qoder 调优 Skills，实现需求文档智能识别，一键生成 90% 测试用例，输出 XMind 格式。</p>
+                    <span class="project-link">查看详情 →</span>
+                </div>
+            </a>
+            <a class="project-card" href="projects/performance-testing.html">
+                <div class="project-body">
+                    <span class="project-tag tag-yellow">性能测试</span>
+                    <h3>性能测试与 AI 分析</h3>
+                    <p>JMeter 性能脚本开发，结合 AI 进行性能结果分析，增强性能问题敏感度与定位能力。</p>
+                    <span class="project-link">查看详情 →</span>
+                </div>
+            </a>
+        </div>
+    </div></section>
+
+    <section id="skills"><div class="wrap">
+        <div class="sec-head"><h2>技术栈</h2><p>核心技能与工具</p></div>
+        <div class="skill-grid">
+            <div class="skill-card">
+                <h4>测试领域</h4>
+                <div class="pill-row">
+                    <span class="pill">功能测试</span><span class="pill">性能测试</span>
+                    <span class="pill">接口测试</span><span class="pill">自动化测试</span>
+                </div>
+            </div>
+            <div class="skill-card">
+                <h4>AI 工具</h4>
+                <div class="pill-row">
+                    <span class="pill">Cursor</span><span class="pill">Qoder</span>
+                    <span class="pill">LLM API</span><span class="pill">Skills 调优</span>
+                </div>
+            </div>
+            <div class="skill-card">
+                <h4>测试工具</h4>
+                <div class="pill-row">
+                    <span class="pill">JMeter</span><span class="pill">XMind</span>
+                    <span class="pill">Playwright</span><span class="pill">Postman</span>
+                </div>
+            </div>
+            <div class="skill-card">
+                <h4>开发技术</h4>
+                <div class="pill-row">
+                    <span class="pill">Python</span><span class="pill">FastAPI</span>
+                    <span class="pill">Vue 3</span><span class="pill">Docker</span>
+                </div>
+            </div>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="about-grid">
+            <div class="about-text">
+                <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:1rem;color:var(--text);">关于我</h2>
+                <p>
+                    我是一名测试开发工程师，目前主要兼顾<strong>功能测试</strong>和<strong>性能测试</strong>工作。
+                    在日常工作中，我积极拥抱 AI 工具，通过 <strong>Cursor</strong> 和 <strong>Qoder</strong> 等 AI 编程助手，
+                    将重复性高、耗时长的工作自动化，显著提升了测试效率。
+                </p>
+                <p style="margin-top:.8rem;">
+                    从数据造数工具、开源工具定制优化，到 AI 驱动的测试用例生成与性能分析，
+                    我始终探索 AI 与测试工程的深度融合，致力于用更智能的方式保障产品质量。
+                </p>
+            </div>
+            <div class="about-highlight">
+                <h3>核心亮点</h3>
+                <ul class="highlight-list">
+                    <li>利用 AI 工具构建测试数据生成器</li>
+                    <li>定制化优化开源测试工具链</li>
+                    <li>AI 调优实现 90% 用例自动生成</li>
+                    <li>AI 辅助性能测试结果分析</li>
+                    <li>持续探索 AI + 测试的最佳实践</li>
+                </ul>
+            </div>
+        </div>
+    </div></section>
+    
+    <section id="awards"><div class="wrap">
+        <div class="sec-head"><h2>荣誉证书</h2><p>金蝶 · 工作成果认可</p></div>
+        <div class="award-grid">
+            <div class="award-card">
+                <img src="images/个人荣誉1.jpg" alt="Q1 优秀员工">
+                <div class="award-body">
+                    <div class="award-year">金蝶 · 2022 Q1</div>
+                    <h3>Q1 优秀员工</h3>
+                    <p>在 2022 年一季度工作中，成绩突出，表现优秀。</p>
+                </div>
+            </div>
+            <div class="award-card">
+                <img src="images/个人荣誉2.jpg" alt="研发优秀微创新奖">
+                <div class="award-body">
+                    <div class="award-year">金蝶 · 2022 H2</div>
+                    <h3>研发优秀微创新奖</h3>
+                    <p>项目“传薛多链路场景的可编排 COD 机制”，创造性解决问题。</p>
+                </div>
+            </div>
+            <div class="award-card">
+                <img src="images/个人荣誉3.jpg" alt="捉虫大王">
+                <div class="award-body">
+                    <div class="award-year">金蝶 · 2023</div>
+                    <h3>捉虫大王</h3>
+                    <p>在 2022 年产品发版期间，为内外部客户创造价值，表现优秀。</p>
+                </div>
+            </div>
+            <div class="award-card">
+                <img src="images/个人荣誉4.jpg" alt="优秀员工">
+                <div class="award-body">
+                    <div class="award-year">金蝶 · 2025 H1</div>
+                    <h3>优秀员工</h3>
+                    <p>在 2025 年上半年期间，成绩突出，表现优秀。</p>
+                </div>
+            </div>
+        </div>
+    </div></section>
+    
+    <footer>
+        张椿柳 · 测试开发作品集 · 2026
+    </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+        <button class="lightbox-close" onclick="document.getElementById('lightbox').classList.remove('open')">&times;</button>
+        <img id="lightboxImg" src="" alt="">
+    </div>
+
+    <script>
+        document.querySelectorAll('.award-card img').forEach(function(img) {
+            img.addEventListener('click', function() {
+                document.getElementById('lightboxImg').src = this.src;
+                document.getElementById('lightboxImg').alt = this.alt;
+                document.getElementById('lightbox').classList.add('open');
+            });
+        });
+        function closeLightbox(e) {
+            if (e.target === document.getElementById('lightbox')) {
+                document.getElementById('lightbox').classList.remove('open');
+            }
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+        });
+    </script>
+</body>
+</html>

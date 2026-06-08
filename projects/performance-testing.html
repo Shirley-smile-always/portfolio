@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性能测试与 AI 分析 · 张椿柳</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0f172a; --bg-card: #1e293b; --border: #334155;
+            --text: #f1f5f9; --muted: #94a3b8; --accent: #fbbf24;
+            --gradient: linear-gradient(135deg, #fbbf24, #f97316);
+            --shadow: 0 4px 24px rgba(0,0,0,0.2); --radius: 16px;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: "SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+        .wrap { max-width: 960px; margin: 0 auto; padding: 0 5%; }
+        nav { position: sticky; top: 0; z-index: 10; background: rgba(15,23,42,0.88); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(51,65,85,0.5); }
+        .nav-inner { max-width: 960px; margin: 0 auto; padding: .85rem 5%; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: .95rem; font-weight: 700; color: var(--accent); }
+        .back-btn { color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 500; padding: .45rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); transition: border-color .2s, color .2s; }
+        .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .hero { padding: 4rem 0 2.5rem; }
+        .hero-tag { display: inline-block; font-size: .72rem; font-weight: 600; padding: .25rem .7rem; border-radius: 6px; margin-bottom: 1rem; color: var(--accent); background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.2); }
+        .hero h1 { font-size: clamp(1.8rem,4vw,2.6rem); font-weight: 800; margin-bottom: .8rem; background: linear-gradient(135deg, #f1f5f9, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--muted); font-size: 1.05rem; max-width: 36em; line-height: 1.8; }
+        .stats { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.8rem; }
+        .stat { flex: 1; min-width: 130px; padding: 1rem 1.2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+        .stat b { display: block; font-size: 1.35rem; font-weight: 700; color: var(--accent); }
+        .stat span { font-size: .8rem; color: var(--muted); }
+
+        section { padding: 2.5rem 0; }
+        .sec-head h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: .3rem; }
+        .sec-head p { color: var(--muted); font-size: .9rem; }
+
+        .screenshot { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); margin-top: 1rem; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.3rem; }
+        .card-tag { font-size: .72rem; font-weight: 600; color: var(--accent); margin-bottom: .5rem; }
+        .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .4rem; }
+        .card p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+
+        .pill-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+        .pill { font-size: .78rem; padding: .35rem .8rem; border-radius: 8px; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.15); color: var(--muted); }
+
+        .flow-steps { display: flex; flex-direction: column; gap: .8rem; margin-top: 1rem; }
+        .flow-step { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 1.2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+        .flow-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .82rem; font-weight: 700; color: var(--bg); background: var(--gradient); flex-shrink: 0; }
+        .flow-text h4 { font-size: .92rem; font-weight: 600; margin-bottom: .2rem; }
+        .flow-text p { font-size: .84rem; color: var(--muted); }
+
+        .dual-img { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+        .dual-img img { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
+        .img-label { text-align: center; font-size: .82rem; color: var(--muted); margin-top: .4rem; }
+
+        .highlight-box { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 1.3rem 1.5rem; margin-top: 1rem; }
+        .highlight-box h4 { font-size: .92rem; font-weight: 600; margin-bottom: .4rem; color: var(--accent); }
+        .highlight-box p { color: var(--muted); font-size: .88rem; line-height: 1.7; }
+
+        .jmeter-tree { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.3rem; font-family: Consolas, monospace; font-size: .86rem; color: var(--muted); line-height: 2; }
+        .jmeter-tree .folder { color: var(--accent); }
+        .jmeter-tree .item { color: var(--text); }
+
+        footer { padding: 2rem 5%; text-align: center; color: var(--muted); font-size: .82rem; border-top: 1px solid var(--border); margin-top: 1rem; }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 768px) { .stats { flex-direction: column; } .dual-img { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav><div class="nav-inner">
+        <div class="logo">性能测试与 AI 分析</div>
+        <a href="../index.html" class="back-btn">← 返回首页</a>
+    </div></nav>
+
+    <header class="hero"><div class="wrap">
+        <span class="hero-tag">性能测试</span>
+        <h1>性能测试<br>与 AI 分析</h1>
+        <p>JMeter 性能脚本开发与执行，结合 AI 进行运行结果分析，增强性能问题敏感度与定位能力。</p>
+        <div class="stats">
+            <div class="stat"><b>JMeter</b><span>性能脚本</span></div>
+            <div class="stat"><b>AI 分析</b><span>智能诊断</span></div>
+            <div class="stat"><b>功能+性能</b><span>双域覆盖</span></div>
+        </div>
+    </div></header>
+
+    <section><div class="wrap">
+        <img class="screenshot" src="../images/性能自动化1.png" alt="JMeter 性能测试脚本 - 工资管理场景">
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>功能模块</h2><p>核心功能组成</p></div>
+        <div class="grid-2">
+            <div class="card"><div class="card-tag">M1</div><h3>测试计划设计</h3><p>按业务模块拆分测试场景，设计线程组与执行策略。</p></div>
+            <div class="card"><div class="card-tag">M2</div><h3>HTTP 请求编排</h3><p>组织接口调用链，配置信息头、Cookie、缓存管理器。</p></div>
+            <div class="card"><div class="card-tag">M3</div><h3>数据参数化</h3><p>CSV 数据驱动、计数器等参数化组件，实现多数据场景覆盖。</p></div>
+            <div class="card"><div class="card-tag">M4</div><h3>场景组合</h3><p>页面加载 → 业务操作 → 释放资源的完整场景编排。</p></div>
+            <div class="card"><div class="card-tag">M5</div><h3>结果采集</h3><p>聚合报告、响应时间、吞吐量等关键指标的采集与展示。</p></div>
+            <div class="card"><div class="card-tag">M6</div><h3>AI 性能分析</h3><p>将运行结果交给 AI 分析，识别瓶颈、异常波动与优化建议。</p></div>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>JMeter 脚本结构</h2><p>以社保台账生成场景为例</p></div>
+        <div class="jmeter-tree">
+            <span class="folder">📁</span> <span class="item">财务会计_工资管理_社保台账生成</span><br>
+            &nbsp;&nbsp;├── HTTP信息头管理器<br>
+            &nbsp;&nbsp;├── HTTP Cookie管理器<br>
+            &nbsp;&nbsp;├── HTTP缓存管理器<br>
+            &nbsp;&nbsp;├── 计算计数器<br>
+            &nbsp;&nbsp;├── <span class="item">登录</span><br>
+            &nbsp;&nbsp;├── <span class="item">财务会计_工资管理_工资计算</span><br>
+            &nbsp;&nbsp;├── <span class="item">财务会计_工资管理_业务数据_社保台账查询页面</span><br>
+            &nbsp;&nbsp;└── <span class="folder">📁</span> <span class="item">财务会计_工资管理_社保台账</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 生成台账弹框页面 load<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 生成台账弹框页面加载<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 点击生成台账<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 点击生成台账 release<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="item">社保台账_明细查询</span>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>工作流程</h2><p>从脚本到分析的完整链路</p></div>
+        <div class="flow-steps">
+            <div class="flow-step"><div class="flow-num">1</div><div class="flow-text"><h4>场景分析</h4><p>根据业务需求，梳理性能测试场景与关键接口调用链。</p></div></div>
+            <div class="flow-step"><div class="flow-num">2</div><div class="flow-text"><h4>脚本开发</h4><p>使用 JMeter 编写性能测试脚本，配置线程组、参数化与断言。</p></div></div>
+            <div class="flow-step"><div class="flow-num">3</div><div class="flow-text"><h4>执行测试</h4><p>运行性能脚本，采集响应时间、吞吐量、错误率等指标数据。</p></div></div>
+            <div class="flow-step"><div class="flow-num">4</div><div class="flow-text"><h4>AI 分析</h4><p>将运行结果交给 AI，智能识别性能瓶颈、异常波动，给出优化建议。</p></div></div>
+            <div class="flow-step"><div class="flow-num">5</div><div class="flow-text"><h4>优化验证</h4><p>根据 AI 分析结论调整脚本或系统配置，重新验证性能改善效果。</p></div></div>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>AI 赋能价值</h2><p>AI 如何增强性能分析能力</p></div>
+        <div class="highlight-box">
+            <h4>增强性能分析敏感度</h4>
+            <p>今年刚开始接触性能测试，通过将 JMeter 运行结果交给 AI 分析，快速识别出人工难以察觉的性能瓶颈与异常模式。AI 辅助分析不仅提升了问题定位效率，更帮助自己在实践中不断增强对性能问题的敏感度与判断力。</p>
+        </div>
+    </div></section>
+
+    <section><div class="wrap">
+        <div class="sec-head"><h2>技术栈</h2><p>项目使用的技术</p></div>
+        <div class="pill-row">
+            <span class="pill">JMeter</span><span class="pill">AI 性能分析</span>
+            <span class="pill">CSV 数据驱动</span><span class="pill">Qoder</span>
+        </div>
+    </div></section>
+
+    <footer><a href="../index.html">返回首页</a> · 张椿柳 · 测试开发作品集</footer>
+</body>
+</html>
